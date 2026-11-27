@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#0b5cad"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ค้นหาราคา"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body>
 <title>ค้นหาราคา Beger ทุกห้าง</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -280,7 +280,7 @@ h1 .pdate.imp{color:#8a4b00;background:#ffecc7}
 <header class="top">
   <div class="wrap">
     <div class="brandrow">
-      <h1><span class="dk">ค้นหา</span>ราคา Beger<span class="dk"> ทุกห้าง</span> <span class="ver">v52 · 20 ต.ค. 69</span> <span class="pdate" id="pdate"></span></h1>
+      <h1><span class="dk">ค้นหา</span>ราคา Beger<span class="dk"> ทุกห้าง</span> <span class="ver">v53 · 17 พ.ย. 69</span> <span class="pdate" id="pdate"></span></h1>
       <span class="meta" id="meta">กำลังโหลดข้อมูล…</span>
       <button type="button" class="mo gearbtn" id="btnGear" aria-label="ตั้งค่า">⚙️</button>
     </div>
@@ -392,7 +392,11 @@ async function decodeSeed(){
   const b64=$("seed").textContent.trim();
   const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-  return JSON.parse(txt);
+  const P=JSON.parse(txt);
+  /* SCG -> SGH (Siam Global House) */
+  P.chains=P.chains.map(c=>c==="SCG"?"SGH":c);
+  if(P.arts&&P.arts.SCG){P.arts.SGH=P.arts.SCG;delete P.arts.SCG;}
+  return P;
 }
 function netOf(l,disc){ if(l==null) return null; let n=l; disc.forEach(x=>n*=(1-(x||0))); return Math.round(n*100+1e-7)/100; }
 function expandPacked(P){
@@ -1070,7 +1074,7 @@ function useDB(db,label){
       IDX=buildIndex(DB.items); render(); }).catch(()=>{});
   }
   IDX=buildIndex(DB.items);
-  let saved=null; try{saved=JSON.parse(lsGet(LS_CHAINS)||"null");}catch(e){}
+  let saved=null; try{saved=JSON.parse(lsGet(LS_CHAINS)||"null");if(Array.isArray(saved))saved=saved.map(c=>c==="SCG"?"SGH":c);}catch(e){}
   activeChains=new Set(DB.chains.map((c,k)=>k).filter(k=>!Array.isArray(saved)||saved.includes(DB.chains[k])));
   if(!activeChains.size) activeChains=new Set(DB.chains.map((_,k)=>k));
   buildChains(); fillFilters();
